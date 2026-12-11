@@ -6,6 +6,8 @@
 // - sinon, le nombre de comptes en attente de blocage.
 // Tant qu'une mise à jour des listes est à voir, le clic sur l'icône ouvre
 // l'onglet Comptes, voir features/onboarding/open.ts.
+// Barrage désactivé pour le dernier compte X connecté : seule la mise à jour de
+// l'extension est signalée.
 import { QUEUE_KEYS, getState, onStateChange } from "../../core/state.ts";
 import { diffSummary } from "../../core/format.ts";
 import { updateAvailable } from "../updates/version.ts";
@@ -30,11 +32,14 @@ export async function refreshBadge(): Promise<void> {
   const state = await getState();
   const title = chrome.runtime.getManifest().action?.default_title ?? "";
   await chrome.action.setBadgeTextColor({ color: WHITE });
+  const outdated = updateAvailable(state.latestVersion);
+  const showOutdated = () => show("!", RED, `${title} (mise à jour disponible)`);
+  if (state.off) return outdated ? showOutdated() : show("", CORAL_DEEP, title);
   const update = listUpdate(state);
   const changes = update.retired.length + update.added.length;
   const label = `${title} (mise à jour des listes : ${diffSummary(update.retired.length, update.added.length)}`;
   if (update.actionable.length) return show(short(changes), RED, `${label}, à vérifier)`);
-  if (updateAvailable(state.latestVersion)) return show("!", RED, `${title} (mise à jour disponible)`);
+  if (outdated) return showOutdated();
   if (changes) return show(short(changes), GREEN, `${label})`);
   // Seuls les comptes vus dans le fil ou demandés à la main sont en file.
   const pending = pendingIn(queueOrder(state), state.results).length;

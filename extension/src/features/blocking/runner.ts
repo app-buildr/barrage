@@ -21,9 +21,9 @@ import {
 } from "../../core/config.ts";
 import {
   QUEUE_KEYS,
-  accountsOf,
   coalesced,
   getState,
+  isAccountOff,
   onStateChange,
   type BlockingError,
   type ErrorCause,
@@ -51,26 +51,21 @@ const checked = new Map<string, number>();
 /** Compte X pour lequel `checked` vaut. */
 let checkedFor: string | null = null;
 
-/** Dernier compte X (et son @) déclaré par cet onglet, voir ensureAccount. */
-let ensured = "";
+/** Compte X que cet onglet a déclaré, et le @ déclaré avec lui, voir ensureAccount. */
+let ensured: { account: string; handle: string | null } | null = null;
 
 /**
- * Déclare le compte X de la session, s'il est nouveau ou n'est plus celui
- * affiché dans les options. Le @ vient de la barre latérale de la page : il
- * n'est fiable que si la session est restée sur le compte du chargement.
- * Une fois par compte et par onglet, sauf @ découvert entre-temps.
+ * Déclare le compte X de la session à son premier passage dans cet onglet, ce
+ * qui date sa dernière utilisation, puis de nouveau si son @ est découvert ou
+ * change, ou si la session revient sur lui. Le @ vient de la barre latérale de
+ * la page : il n'est fiable que si la session est restée sur le compte du
+ * chargement.
  */
 async function ensureAccount(account: string): Promise<void> {
   const handle = account === pageAccount() ? accountHandle() : null;
-  const key = `${account}@${handle ?? ""}`;
-  if (key === ensured) return;
-  const stored = await chrome.storage.local.get({ account: null, accounts: {} });
-  const accounts = accountsOf(stored);
-  const known = Object.hasOwn(accounts, account) ? accounts[account] : undefined;
-  if (stored.account !== account || !known || (handle && known.handle !== handle)) {
-    await write("useAccount", account, handle);
-  }
-  ensured = key;
+  if (ensured?.account === account && (handle === null || handle === ensured.handle)) return;
+  await write("useAccount", account, handle);
+  ensured = { account, handle };
 }
 
 /**
@@ -83,13 +78,15 @@ async function ensureAccount(account: string): Promise<void> {
 const switched = (state: State): boolean => accountId() !== state.account;
 
 /**
- * Note la requête avant de l'envoyer, voir recordRequest, puis vérifie que la
- * session n'a pas changé : l'envoi suit d'un même trait. Faux : rien ne part.
+ * Note la requête avant de l'envoyer, voir recordRequest, puis vérifie que
+ * Barrage n'a pas été désactivé pour ce compte X depuis la lecture de l'état, et
+ * que la session n'a pas changé : l'envoi suit d'un même trait. Faux : rien ne part.
  */
 async function clearedToSend(state: State, kind: "action" | "lookup"): Promise<boolean> {
   if (switched(state)) return false;
   await write("recordRequest", kind, state.account);
-  return !switched(state);
+  const { accounts } = await chrome.storage.local.get({ accounts: {} });
+  return !isAccountOff(accounts, state.account) && !switched(state);
 }
 
 /**
@@ -401,6 +398,8 @@ async function start(pageLoad = false): Promise<void> {
   if (!account) return;
   await ensureAccount(account);
   let state = await getState(account);
+  // Avant la reprise d'une erreur de session, qui écrirait : rien ne bouge sur un compte désactivé.
+  if (state.off) return;
   if (state.error?.reason === "auth") {
     const resume = await authResume(state.error, pageLoad);
     if (!resume) return;

@@ -6,6 +6,7 @@ import { LOCALE } from "./format.ts";
 const AND = new Intl.ListFormat(LOCALE, { type: "conjunction" });
 const OR = new Intl.ListFormat(LOCALE, { type: "disjunction" });
 const AGO = new Intl.RelativeTimeFormat(LOCALE, { style: "short" });
+const AGO_LONG = new Intl.RelativeTimeFormat(LOCALE, { style: "long" });
 const SHORT_DATE = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" });
 const LONG_DATE = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
 const TIME = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
@@ -22,6 +23,19 @@ export function formatAgo(ms: number): string {
   if (minutes < 60) return AGO.format(-minutes, "minute");
   const hours = Math.floor(minutes / 60);
   return hours < 24 ? AGO.format(-hours, "hour") : AGO.format(-Math.floor(hours / 24), "day");
+}
+
+/** « il y a 3 jours », « il y a 2 semaines » : en toutes lettres, jusqu'aux mois. */
+export function formatAgoLong(ms: number): string {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return AGO_LONG.format(-minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return AGO_LONG.format(-hours, "hour");
+  const days = Math.floor(hours / 24);
+  if (days < 7) return AGO_LONG.format(-days, "day");
+  if (days < 30) return AGO_LONG.format(-Math.floor(days / 7), "week");
+  return AGO_LONG.format(-Math.floor(days / 30), "month");
 }
 
 /** « 3 nov. » */

@@ -1,7 +1,7 @@
 // Ce qu'un changement de résultats annonce sur x.com, sans DOM : watch.ts fournit
 // l'affichage. Testé dans tests/announce.test.ts.
 import { contextAlive } from "../../core/context.ts";
-import { prefixFor, resultChanges, type StateChanges } from "../../core/state.ts";
+import { isAccountOff, prefixFor, resultChanges, type StateChanges } from "../../core/state.ts";
 import { write } from "../../core/write.ts";
 import { accountId } from "../x/session.ts";
 import { newlyBlocked, newlyUnblocked } from "../blocking/queue.ts";
@@ -57,8 +57,8 @@ export function createAnnouncer(show: (handle: string, content: Content) => void
       for (const handle of unblocked) cancelled.delete(handle);
       return;
     }
-    const { notify } = await chrome.storage.local.get({ notify: true });
-    if (notify === false) return;
+    const { notify, accounts } = await chrome.storage.local.get({ notify: true, accounts: {} });
+    if (notify === false || isAccountOff(accounts, accountId())) return;
     // « Annuler » coupe le blocage automatique du compte, ce qui le débloque. La
     // même notification confirme l'annulation.
     for (const handle of blocked) {

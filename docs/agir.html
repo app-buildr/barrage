@@ -13,6 +13,7 @@
   <meta property="og:site_name" content="Barrage">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://app-buildr.github.io/barrage/agir.html">
+  <meta property="article:modified_time" content="2026-11-15">
   <meta property="og:title" content="Agir sur X : le guide pratique">
   <meta property="og:description" content="Ne jamais répondre aux comptes adverses, citer plutôt que liker, se suivre entre soi : ce que dit vraiment l'algorithme de X.">
   <meta property="og:image" content="https://app-buildr.github.io/barrage/assets/og-agir-ebc3bc4c.png">
@@ -70,6 +71,7 @@
         <h1>Agir sur X.</h1>
         <p class="hero__lead">Faire reculer les comptes que vous ne voulez plus voir, faire avancer les idées que vous défendez : voici ce qui marche vraiment, et ce qui se retourne contre vous. Une règle traverse tout : ce qui compte, c'est l'envie de réagir que donne un post, pas l'accumulation mécanique de clics.</p>
         <p class="hero__note"><strong>D'où viennent ces conseils ?</strong> Ils résument <a href="algorithme.html">notre analyse détaillée du code de X</a>, faite par <strong>Claude Code</strong>, l'assistant de programmation d'Anthropic, et relue par plusieurs agents Claude indépendants. <strong>X n'a publié qu'une partie de son algorithme</strong> : quand un conseil repose sur une déduction, la page le dit.</p>
+        <p class="hero__note"><strong>Mise à jour le <time datetime="2026-11-15">15 novembre 2026</time></strong>, d'après la version du code publiée par X le 14 novembre. Principal changement depuis la première version de ce guide : « copier le lien » n'est plus la réaction la mieux notée.</p>
       </div>
     </section>
 
@@ -83,7 +85,7 @@
               <tr><th scope="col">À faire</th><th scope="col">Pourquoi</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Ne jamais leur répondre, ne pas les citer, ne pas les retweeter, même pour critiquer</th><td>Une réponse ou une citation a un poids de 5, contre 0,66 pour un like. Rien dans le code de classement ne distingue l'accord du désaccord : une réponse critique les fait monter.</td></tr>
+              <tr><th scope="row">Ne jamais leur répondre, ne pas les citer, ne pas les retweeter, même pour critiquer</th><td>Une réponse ou une citation a un poids de 5, contre 0,71 pour un like. Rien dans le code de classement ne distingue l'accord du désaccord : une réponse critique les fait monter.</td></tr>
               <tr><th scope="row">Cliquer sur « pas intéressé »</th><td>Un signal volontaire et clair, pris en compte dans le score, et dans le second tri de la page quand il est activé.</td></tr>
               <tr><th scope="row">Bloquer plutôt que masquer</th><td>Dans les deux cas, le compte disparaît de votre fil et votre geste apprend au modèle que les gens comme vous n'aiment pas ce contenu. Mais le blocage fait plus : il cache aussi les reposts et citations de ses posts, et il compte quand X note ses réponses (voir ci-dessous).</td></tr>
               <tr><th scope="row">Signaler seulement les vraies infractions</th><td>C'est le signal qui pèse le plus sur la réputation d'un compte. Certains classifieurs qui peuvent suspendre un compte semblent, d'après leur nom, s'appuyer sur les signalements. Une partie des calculs ne retient que les signalements jugés légitimes.</td></tr>
@@ -91,17 +93,17 @@
           </table>
         </div>
         <h3>Pourquoi bloquer est plus efficace que masquer</h3>
-        <p>C'est le point le plus important à comprendre, et le plus souvent mal compris. On lit partout que masquer serait plus fort que bloquer, parce que son poids est plus élevé (−58,8 contre −31,2). C'est une erreur de lecture : ces poids ne retirent pas de points au compte à chaque clic. X s'en sert pour <strong>deviner</strong> si vous allez masquer ou bloquer l'auteur d'un post avant de vous le montrer, et le relègue plus bas dans votre fil s'il pense que oui (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/xai-value-model/scoring.rs#L28-L56" target="_blank" rel="noopener">commentaire de X dans son code</a>). Une fois le compte masqué ou bloqué, ses posts disparaissent de votre fil : faire les deux n'ajoute presque rien.</p>
+        <p>C'est le point le plus important à comprendre, et le plus souvent mal compris. On lit partout que masquer serait plus fort que bloquer, parce que son poids est plus élevé (−58,8 contre −31,2). C'est une erreur de lecture : ces poids ne retirent pas de points au compte à chaque clic. X s'en sert pour <strong>deviner</strong> si vous allez masquer ou bloquer l'auteur d'un post avant de vous le montrer, et le relègue plus bas dans votre fil s'il pense que oui (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/xai-value-model/scoring.rs#L28-L56" target="_blank" rel="noopener">commentaire de X dans son code</a>). Une fois le compte masqué ou bloqué, ses posts disparaissent de votre fil : faire les deux n'ajoute presque rien.</p>
         <p>En revanche, le blocage a deux effets que le masquage n'a pas :</p>
         <ol class="facts">
           <li>
             <h3>Il cache aussi les reposts et citations de ses posts</h3>
-            <p>Quand quelqu'un d'autre reposte ou cite un post d'un compte que vous bloquez, ce repost ou cette citation est aussi retiré de votre fil (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/home-mixer/filters/author_socialgraph_filter.rs#L10-L53" target="_blank" rel="noopener">filtre de X</a>). Pour un compte masqué, ce filtre ne retire que ses propres posts : les reposts et citations de ses posts par d'autres restent visibles. Une règle qui cacherait ces citations existe bien dans le code (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/visibility-filtering/rules/author_rules.rs#L67-L72" target="_blank" rel="noopener">règle des citations</a>), mais elle est désactivée par défaut : elle ne fait que mesurer ce qu'elle aurait caché (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/visibility-filtering/config.rs#L103-L113" target="_blank" rel="noopener">config.rs</a>).</p>
+            <p>Quand quelqu'un d'autre reposte ou cite un post d'un compte que vous bloquez, ce repost ou cette citation est aussi retiré de votre fil (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/home-mixer/filters/author_socialgraph_filter.rs#L10-L49" target="_blank" rel="noopener">filtre de X</a>). Pour un compte masqué, ce filtre ne retire que ses propres posts : les reposts et citations de ses posts par d'autres restent visibles. Une règle qui cacherait ces citations existe bien dans le code (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/visibility-filtering/rules/author_rules.rs#L67-L72" target="_blank" rel="noopener">règle des citations</a>), mais elle est désactivée par défaut : elle ne fait que mesurer ce qu'elle aurait caché (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/visibility-filtering/config.rs#L118-L128" target="_blank" rel="noopener">config.rs</a>).</p>
           </li>
           <li>
             <h3>Les blocages reçus comptent dans la notation de ses réponses</h3>
-            <p>Sous un post, il peut y avoir des centaines de réponses. X les fait noter par son IA, Grok, pour repérer le spam et décider lesquelles mettre en avant. Parmi les informations données à Grok sur l'auteur d'une réponse figure <strong>le nombre de blocages « légitimes » qu'il a reçus dans les dernières 24 heures</strong> (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/grox/core/lm/thread.py#L58-L61" target="_blank" rel="noopener">grox/core/lm/thread.py</a>).</p>
-            <p>La note de Grok sert ensuite à classer la réponse. Une note de 0 colle en plus l'étiquette <code>RiskyHighVizReply</code> (« réponse à risque ») sur la réponse ; les comptes très influents et les comptes certifiés gris en sont exemptés (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/grox/flows/reply_spam/task_write.py#L108-L148" target="_blank" rel="noopener">task_write.py</a>). Concrètement : un compte bloqué par beaucoup de monde dans la même journée risque de voir ses réponses moins bien classées, donc moins visibles sous les posts où il intervient. Le masquage n'apparaît nulle part dans ce mécanisme.</p>
+            <p>Sous un post, il peut y avoir des centaines de réponses. X les fait noter par son IA, Grok, pour repérer le spam et décider lesquelles mettre en avant. Parmi les informations données à Grok sur l'auteur d'une réponse figure <strong>le nombre de blocages « légitimes » qu'il a reçus dans les dernières 24 heures</strong> (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/grox/core/lm/thread.py#L58-L61" target="_blank" rel="noopener">grox/core/lm/thread.py</a>).</p>
+            <p>La note de Grok sert ensuite à classer la réponse. Une note de 0 colle en plus l'étiquette <code>RiskyHighVizReply</code> (« réponse à risque ») sur la réponse ; les comptes très influents et les comptes certifiés gris en sont exemptés (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/grox/flows/reply_spam/task_write.py#L108-L148" target="_blank" rel="noopener">task_write.py</a>). Une réponse ainsi étiquetée ne déclenche plus de notification chez les gens qui ne suivent pas son auteur (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/visibility-filtering/rules/tweet_rules.rs#L1029-L1034" target="_blank" rel="noopener">règle de visibilité</a>). Concrètement : un compte bloqué par beaucoup de monde dans la même journée risque de voir ses réponses moins bien classées, donc moins visibles sous les posts où il intervient. Le masquage n'apparaît nulle part dans ce mécanisme.</p>
           </li>
         </ol>
         <p class="src-line">Ce qu'on ne sait pas, car ce n'est pas dans le code publié : ce qui rend un blocage « légitime » (des blocages automatiques en masse ne comptent peut-être pas), quel poids Grok donne à ce chiffre parmi ses autres informations, et comment la note est ensuite utilisée pour afficher les réponses. Le mécanisme est détaillé dans <a href="algorithme.html#tri-des-reponses">l'analyse complète</a>.</p>
@@ -115,26 +117,27 @@
       <div class="container prose">
         <h2>Augmenter la visibilité de vos idées</h2>
         <p><strong>Comment lire ce tableau ?</strong> Chaque fois que quelqu'un ouvre son fil, X essaie de deviner comment cette personne va réagir à chaque post. Va-t-elle le partager ? Y répondre ? Le liker ? Plus un post a de chances de provoquer chez elle les réactions du haut du tableau, plus il est placé haut dans son fil.</p>
-        <p>Exemple : si X pense que Julie a de bonnes chances de partager votre post par lien, ce post monte beaucoup dans le fil de Julie. Si X pense qu'elle va seulement le liker, il monte peu. Ce qui compte, ce n'est donc pas de cliquer beaucoup vous-même, c'est l'<strong>envie de réagir</strong> que votre post donne à ceux qui le voient.</p>
+        <p>Exemple : si X pense que Julie a de bonnes chances de répondre à votre post, ce post monte beaucoup dans le fil de Julie. Si X pense qu'elle va seulement le liker, il monte peu. Ce qui compte, ce n'est donc pas de cliquer beaucoup vous-même, c'est l'<strong>envie de réagir</strong> que votre post donne à ceux qui le voient.</p>
         <div class="doc-table-wrap">
           <table class="doc-table">
             <thead>
               <tr><th scope="col">Réaction</th><th scope="col">Nom dans le code</th><th scope="col">Poids</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">« Copier le lien » dans le menu de partage (pour le coller ailleurs : WhatsApp, Telegram…)</th><td><code>ShareViaCopyLinkWeight</code></td><td class="num">20</td></tr>
               <tr><th scope="row">Réponse</th><td><code>ReplyWeight</code></td><td class="num">5</td></tr>
               <tr><th scope="row">… bonus si le lecteur et l'auteur se suivent mutuellement, sur un post original</th><td><code>BidirectionalFollowReplyWeightBoost</code></td><td class="num">+15</td></tr>
               <tr><th scope="row">Citation</th><td><code>QuoteWeight</code></td><td class="num">5</td></tr>
               <tr><th scope="row">Partage en message privé</th><td><code>ShareViaDmWeight</code></td><td class="num">5</td></tr>
               <tr><th scope="row">Abonnement à l'auteur</th><td><code>FollowAuthorWeight</code></td><td class="num">4</td></tr>
-              <tr><th scope="row">Partage</th><td><code>ShareWeight</code></td><td class="num">2</td></tr>
+              <tr><th scope="row">Partage</th><td><code>ShareWeight</code></td><td class="num">2,12</td></tr>
               <tr><th scope="row">Retweet</th><td><code>RetweetWeight</code></td><td class="num">1</td></tr>
-              <tr><th scope="row">Like</th><td><code>FavoriteWeight</code></td><td class="num">0,66</td></tr>
+              <tr><th scope="row">Like</th><td><code>FavoriteWeight</code></td><td class="num">0,71</td></tr>
+              <tr><th scope="row">« Copier le lien » dans le menu de partage (valait 20 jusqu'à fin octobre 2026)</th><td><code>ShareViaCopyLinkWeight</code></td><td class="num">0</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="src-line">Source : <a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/home-mixer/params/param.rs#L396-L480" target="_blank" rel="noopener">home-mixer/params/param.rs</a>. Le bonus mutuel ne s'applique qu'aux posts originaux, ni réponses ni reposts (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/xai-value-model/inputs.rs#L20-L22" target="_blank" rel="noopener">inputs.rs</a>). Le temps passé à lire compte aussi, en continu. vm-ranker, qui classe en temps normal, a les mêmes valeurs sauf le like (0,5). Ce sont des valeurs par défaut, que X peut changer, et un poids ne se lit pas comme un nombre de likes.</p>
+        <p class="src-line">Source : <a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/home-mixer/params/param.rs#L447-L520" target="_blank" rel="noopener">home-mixer/params/param.rs</a>. Le bonus mutuel ne s'applique qu'aux posts originaux, ni réponses ni reposts (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/xai-value-model/inputs.rs#L20-L22" target="_blank" rel="noopener">inputs.rs</a>). Le temps passé à lire compte aussi, en continu. vm-ranker, qui classe en temps normal, a les mêmes valeurs sauf le like (0,5), le partage (2) et « copier le lien » (20). Ce sont des valeurs par défaut, que X peut changer, et un poids ne se lit pas comme un nombre de likes.</p>
+        <p class="src-line"><strong>« Copier le lien » a changé.</strong> Dans la version du 28 octobre, c'était la réaction la mieux notée, avec un poids de 20. Fin octobre, sa valeur par défaut est passée à 0 dans home-mixer, dont le fichier est recopié depuis la configuration de X. vm-ranker affiche toujours 20 dans son code, mais il lit le même réglage : c'est donc sans doute 0 qui s'applique, sans que le code permette de le confirmer. Mieux vaut ne plus compter sur ce geste.</p>
 
         <h3>Ce qu'on peut en déduire</h3>
         <ol class="facts">
@@ -148,7 +151,7 @@
           </li>
           <li>
             <h3>Citer plutôt que retweeter</h3>
-            <p>Une citation crée un nouveau post à vous, qui contient le post d'origine. Contrairement à un retweet, elle peut recevoir le bonus mutuel de +15 chez les gens avec qui vous vous suivez : le code n'exclut du bonus que les réponses et les retweets (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/home-mixer/scorers/value_model.rs#L67" target="_blank" rel="noopener">value_model.rs</a>).</p>
+            <p>Une citation crée un nouveau post à vous, qui contient le post d'origine. Contrairement à un retweet, elle peut recevoir le bonus mutuel de +15 chez les gens avec qui vous vous suivez : le code n'exclut du bonus que les réponses et les retweets (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/home-mixer/scorers/value_model.rs#L68" target="_blank" rel="noopener">value_model.rs</a>).</p>
             <p><strong>Attention : une citation sans texte est comptée comme un simple retweet.</strong> Si vous cliquez sur « Citer » sans rien écrire, X publie un repost, sans bonus. Pour que la citation compte, il faut écrire un commentaire.</p>
           </li>
           <li>
@@ -168,12 +171,12 @@
     <section class="section section--cream" id="eviter">
       <div class="container prose">
         <h2>Ce qu'il ne faut surtout pas faire</h2>
-        <p>Le service anti-abus de X a des étiquettes dédiées au spam et aux campagnes. La plupart font coller <code>SpamHighRecall</code> sur le post, ce qui le retire des recommandations. Certaines mènent à la suspension du compte (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/abuse-enforcement-service/service-lib/rules/enforcement_post.yaml#L39-L62" target="_blank" rel="noopener">enforcement_post.yaml</a>, <a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/abuse-enforcement-service/service-lib/rules/enforcement_user.yaml#L36-L45" target="_blank" rel="noopener">enforcement_user.yaml</a>). Ce qui déclenche ces étiquettes n'est pas publié : les conseils ci-dessous se déduisent de leur nom.</p>
+        <p>Le service anti-abus de X a des étiquettes dédiées au spam et aux campagnes. La plupart font coller <code>SpamHighRecall</code> sur le post, ce qui le retire des recommandations. Certaines mènent à la suspension du compte (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/abuse-enforcement-service/service-lib/rules/enforcement_post.yaml#L39-L62" target="_blank" rel="noopener">enforcement_post.yaml</a>, <a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/abuse-enforcement-service/service-lib/rules/enforcement_user.yaml#L36-L45" target="_blank" rel="noopener">enforcement_user.yaml</a>). Ce qui déclenche ces étiquettes n'est pas publié : les conseils ci-dessous se déduisent de leur nom.</p>
         <div class="callout callout--warn">
           <ul>
             <li><strong>Campagnes</strong> (<code>anchor_campaign</code>) : ne pas poster tous le même texte au même moment.</li>
             <li><strong>Réponses en rafale</strong> (<code>fast_reply_spam</code>) : ne pas inonder les réponses d'un post.</li>
-            <li><strong>Réponses copiées-collées</strong> : Grok reçoit l'information « Reply Was Pasted » quand il note une réponse (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/5ed796374ea48ee26058aab66ab10c266bea2bef/grox/core/lm/thread.py#L62-L63" target="_blank" rel="noopener">thread.py</a>). Chacun écrit avec ses propres mots.</li>
+            <li><strong>Réponses copiées-collées</strong> : Grok reçoit l'information « Reply Was Pasted » quand il note une réponse (<a class="src" href="https://github.com/xai-org/x-algorithm/blob/30647a85a20cbdd114169beb9973680c4dc4f401/grox/core/lm/thread.py#L62-L63" target="_blank" rel="noopener">thread.py</a>). Chacun écrit avec ses propres mots.</li>
             <li><strong>Contenu généré par IA à la chaîne</strong> (<code>llm_slop</code>) : le post reçoit l'étiquette <code>RiskyHighVizReply</code>, le compte <code>SpamHighRecall</code>.</li>
             <li><strong>Faux comptes, bots, signalements de masse infondés</strong> : le code suspend les comptes repérés comme bots de spam pour « manipulation de la plateforme ». Les signalements abusifs sont aussi interdits par les règles de X.</li>
           </ul>

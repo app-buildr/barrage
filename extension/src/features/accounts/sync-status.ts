@@ -26,12 +26,14 @@ export type SyncStatus =
 
 /**
  * @param working un onglet x.com connecté peut traiter la file ; null : pas encore vérifié
- * @returns null s'il n'y a rien à vérifier, ou que la vérification est terminée
+ * @returns null s'il n'y a rien à vérifier, que la vérification est terminée,
+ *   ou que Barrage est désactivé pour ce compte X
  */
 export function syncStatus(state: State, working: boolean | null, now: number): SyncStatus | null {
   const handles = activeHandles(state.handles, state.disabled);
   if (!handles.length) return null;
   if (!state.account) return { kind: "no_account" };
+  if (state.off) return null;
   // Un compte désactivé ou sorti de la liste peut rester dans la file : il ne compte pas.
   const audit = new Set(state.audit);
   const left = handles.filter((h) => audit.has(h)).length;

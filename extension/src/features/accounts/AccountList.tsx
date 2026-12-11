@@ -34,7 +34,8 @@ type Props = {
 
 export function AccountList({ state, network, connection }: Props) {
   /** Un onglet x.com connecté peut traiter la file. */
-  const working = connection === "connected";
+  // Barrage désactivé pour ce compte X : rien ne partira, onglet ouvert ou non.
+  const working = connection === "connected" && !state.off;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category | null>(null);
   // Le champ suit la frappe ; le tableau suit dès que possible.

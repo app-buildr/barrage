@@ -219,7 +219,8 @@ export async function markAlreadyBlocked(handles: readonly string[], account?: s
  * dans les options. Un compte encore jamais vu reçoit son propre état, et
  * toute la liste à vérifier auprès de X (voir State.audit). Le premier compte
  * vu reprend l'état d'avant la prise en charge de plusieurs comptes, vérifié
- * de même : il mêlait les blocages de tous les comptes du navigateur.
+ * de même : il mêlait les blocages de tous les comptes du navigateur. Chaque
+ * appel date la dernière utilisation du compte, voir Account.lastSeen.
  */
 export async function useAccount(account: string, handle: string | null): Promise<void> {
   const stored = await readStorage();
@@ -228,17 +229,16 @@ export async function useAccount(account: string, handle: string | null): Promis
   const values: Record<string, unknown> = {};
   if (stored.account !== account) values.account = account;
   if (typeof stored.legacy !== "string") values.legacy = account;
-  if (!known || (handle && accounts[account]?.handle !== handle)) {
-    accounts[account] = handle ? { handle } : (accounts[account] ?? {});
-    values.accounts = accounts;
-  }
+  // Complété, jamais remplacé : la désactivation choisie dans les options reste.
+  accounts[account] = { ...accounts[account], ...(handle ? { handle } : {}), lastSeen: Date.now() };
+  values.accounts = accounts;
   if (!known) {
     // Une seule écriture : un compte connu a toujours sa vérification en place.
     // Le préfixe lu ici reste valable une fois le compte enregistré, voir scopePrefix.
     const state = readState(stored, account);
     Object.assign(values, scoped(state.prefix, { audit: active(state) }));
   }
-  if (Object.keys(values).length) await chrome.storage.local.set(values);
+  await chrome.storage.local.set(values);
 }
 
 /** Publication de la 1.1.0, première à séparer les comptes X. */
