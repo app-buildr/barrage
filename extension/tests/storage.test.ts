@@ -258,7 +258,8 @@ test("le premier compte X vu garde l'état existant, à vérifier auprès de X",
   assert.equal(state.results.a?.state, "blocked");
   assert.deepEqual(state.seen, ["b"]);
   assert.deepEqual(state.audit, ["a", "b"]);
-  assert.deepEqual(state.accounts, { "1": { handle: "moi" } });
+  assert.deepEqual(Object.keys(state.accounts), ["1"]);
+  assert.equal(state.accounts["1"]?.handle, "moi");
 });
 
 test("un second compte X a son propre état, sans les blocages du premier", async () => {
@@ -289,7 +290,7 @@ test("revenir sur un compte X déjà vu ne relance pas sa vérification", async 
   const state = await getState();
   assert.equal(state.account, "1");
   assert.deepEqual(state.audit, []);
-  assert.deepEqual(state.accounts["1"], { handle: "un" });
+  assert.equal(state.accounts["1"]?.handle, "un");
 });
 
 test("la vérification auprès de X remplace l'état supposé par l'état réel", async () => {
@@ -416,7 +417,7 @@ test("un nouveau compte X est enregistré et à vérifier en une seule écriture
   assert.equal(writes, 1);
   const second = await getState("2");
   assert.deepEqual(second.audit, ["a", "b"]);
-  assert.deepEqual(second.accounts["2"], { handle: "deux" });
+  assert.equal(second.accounts["2"]?.handle, "deux");
 });
 
 test("des refus répétés sortent le compte de la file au dernier essai permis", async () => {

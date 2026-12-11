@@ -4,7 +4,7 @@
 // l'utilisateur regarde que la notification doit paraître.
 import { contextAlive } from "../../core/context.ts";
 import { OPEN_BADGES, isUndoLastRequest, type Message } from "../../core/messages.ts";
-import { getState, onStateChange } from "../../core/state.ts";
+import { accountOffChanged, getState, isAccountOff, onStateChange } from "../../core/state.ts";
 import { write } from "../../core/write.ts";
 import { pendingBadge } from "../badges/badges.ts";
 import { accountId } from "../x/session.ts";
@@ -56,8 +56,8 @@ function openBadges(): void {
 async function showBadge(): Promise<void> {
   const account = accountId();
   if (!contextAlive() || !account || document.visibilityState !== "visible") return;
-  const { badges: earned, badgeNotified, notifyBadges } = await getState(account);
-  const palier = notifyBadges ? pendingBadge(earned, badgeNotified) : null;
+  const { badges: earned, badgeNotified, notifyBadges, off } = await getState(account);
+  const palier = notifyBadges && !off ? pendingBadge(earned, badgeNotified) : null;
   if (palier !== null) inHost(() => badges.set(palier));
   else badges.set(null);
 }
@@ -77,5 +77,12 @@ export function watchBlocks(): void {
     return false;
   });
   onStateChange(() => void showBadge(), ["badges", "badgeNotified", "notifyBadges", "account"]);
+  onStateChange((changes) => {
+    const account = accountId();
+    if (!accountOffChanged(changes, account)) return;
+    // Barrage désactivé pour ce compte : ce qui est affiché disparaît aussitôt.
+    if (isAccountOff(changes.accounts?.newValue, account)) toasts.clear();
+    void showBadge();
+  }, ["accounts"]);
   void showBadge();
 }

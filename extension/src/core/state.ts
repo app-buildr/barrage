@@ -43,8 +43,25 @@ export type BlockingError = Partial<ErrorCause> & {
   session?: string;
 };
 
-/** Compte X connu, par identifiant numérique. */
-export type Account = { handle?: string };
+/**
+ * Compte X connu, par identifiant numérique. `disabled` : Barrage désactivé
+ * pour ce compte, absent s'il est actif. `lastSeen` : dernière utilisation sur
+ * x.com, en millisecondes, absente d'un compte vu par une version antérieure et
+ * pas revu depuis.
+ */
+export type Account = { handle?: string; disabled?: boolean; lastSeen?: number };
+
+/**
+ * Barrage est désactivé pour ce compte X, voir Account.disabled. Sans compte,
+ * ou pour un compte encore jamais vu, il est actif. Rien à voir avec
+ * State.disabled, les comptes de la liste sur Off.
+ * @param accounts valeur stockée sous `accounts`
+ */
+export function isAccountOff(accounts: unknown, account: string | null): boolean {
+  if (account === null || !isRecord(accounts) || !Object.hasOwn(accounts, account)) return false;
+  const known = accounts[account];
+  return isRecord(known) && known.disabled === true;
+}
 
 /**
  * Signe que X a changé, relevé par features/x/health.ts. Il n'arrête rien :
@@ -145,6 +162,10 @@ export type AccountState = {
 type DerivedState = {
   /** Préfixe des clés de stockage du compte, voir scopePrefix. */
   prefix: string;
+  /** Barrage est désactivé pour ce compte X : rien n'est bloqué, masqué ni notifié, voir isAccountOff. */
+  off: boolean;
+  /** Compteur de blocages de chaque compte X connu, par identifiant, voir AccountState.blockCount. */
+  blockCounts: Record<string, number>;
   /** Liste effective de X : union des listes actives qui couvrent ce réseau. */
   handles: string[];
   /**
@@ -249,6 +270,8 @@ export const QUEUE_KEYS: readonly StateKey[] = [
   "seen",
   "audit",
   "account",
+  // Un compte X réactivé reprend son traitement.
+  "accounts",
   // Une erreur levée dans les options relance le traitement.
   "error",
 ];
@@ -309,6 +332,8 @@ export function readState(stored: Record<string, unknown>, account?: string | nu
     account: current,
     accounts: accountsOf(stored),
     prefix,
+    off: isAccountOff(stored.accounts, current),
+    blockCounts: blockCountsOf(stored),
     lists,
     handles: effectiveHandles(lists, "x", official),
     official,
@@ -341,6 +366,16 @@ export function readState(stored: Record<string, unknown>, account?: string | nu
     latestVersion: typeof stored.latestVersion === "string" ? stored.latestVersion : null,
     health: stored.health === "session" || stored.health === "timeline" ? stored.health : null,
   };
+}
+
+/** Compteur de blocages de chaque compte X connu : une seule clé lue par compte. */
+function blockCountsOf(stored: Record<string, unknown>): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const account of Object.keys(accountsOf(stored))) {
+    const count = stored[accountKey(scopeOf(stored, account).prefix, "blockCount")];
+    counts[account] = typeof count === "number" ? count : 0;
+  }
+  return counts;
 }
 
 /**
@@ -376,6 +411,11 @@ export async function prefixFor(account?: string | null): Promise<string> {
 }
 
 export type StateChanges = { [key: string]: chrome.storage.StorageChange };
+
+/** Cette écriture a désactivé ou réactivé Barrage pour ce compte X. */
+export function accountOffChanged({ accounts }: StateChanges, account: string | null): boolean {
+  return accounts !== undefined && isAccountOff(accounts.oldValue, account) !== isAccountOff(accounts.newValue, account);
+}
 
 /**
  * Appelle `listener` à chaque écriture de l'une des clés données, ou de

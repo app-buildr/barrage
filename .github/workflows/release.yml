@@ -27,8 +27,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # --release : sans lui, l'extension s'appellerait « Barrage (dev) ».
+      - run: npm run build -- --release
       - run: npm run check -- --tag="$GITHUB_REF_NAME"
+      - run: node -e 'if (require("./dist/manifest.json").name.includes("(dev)")) throw new Error("build de dev dans la release")'
       - name: Zip dist/ under barrage/
         run: |
           cp -R dist barrage

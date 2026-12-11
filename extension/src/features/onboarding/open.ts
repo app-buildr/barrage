@@ -25,7 +25,7 @@ export function servePages(): void {
   chrome.action.onClicked.addListener(() => {
     void getState().then((state) => {
       if (!state.onboarded) void openPage("accueil");
-      else if (hasListUpdate(state)) void openPage("comptes");
+      else if (!state.off && hasListUpdate(state)) void openPage("comptes");
       else void chrome.runtime.openOptionsPage();
     });
   });

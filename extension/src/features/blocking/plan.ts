@@ -95,7 +95,8 @@ export function lookupDelay({ lookups, lookupPauseUntil }: Pick<State, "lookups"
 
 /**
  * Prochaine action : une vérification du compte X, un déblocage, une
- * vérification, un blocage, ou l'arrêt. Sans compte à vérifier, à débloquer ni
+ * vérification, un blocage, ou l'arrêt. Barrage désactivé pour ce compte X :
+ * l'arrêt, files intactes. Sans compte à vérifier, à débloquer ni
  * à bloquer (vu dans le fil ou demandé à la main), rien : ni requête à X, ni
  * écriture.
  *
@@ -105,7 +106,7 @@ export function lookupDelay({ lookups, lookupPauseUntil }: Pick<State, "lookups"
  * remise à niveau et se contente du budget restant.
  */
 export function nextAction(state: State, { now, checked }: PlanContext): Action {
-  if (halted(state.error, now) || !listKnown(state)) return { kind: "stop" };
+  if (state.off || halted(state.error, now) || !listKnown(state)) return { kind: "stop" };
   // Les déblocages demandés passent avant tout nouveau blocage.
   const toUnblock = unblockQueue(state)[0];
   const order = queueOrder(state);

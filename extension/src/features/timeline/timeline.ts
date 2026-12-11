@@ -12,7 +12,15 @@
 // Ce qu'affiche la page vaut pour le compte X connecté à son chargement : si
 // la session passe sur un autre compte entre-temps, plus rien n'est signalé.
 import { contextAlive } from "../../core/context.ts";
-import { accountKey, getState, onStateChange, resultChanges, stringArray, type StateChanges } from "../../core/state.ts";
+import {
+  accountKey,
+  accountOffChanged,
+  getState,
+  onStateChange,
+  resultChanges,
+  stringArray,
+  type StateChanges,
+} from "../../core/state.ts";
 import { write } from "../../core/write.ts";
 import { active, isPending, resultOf, type Results } from "../blocking/queue.ts";
 import { handleFromHref, handleFromUserNameText, profileHandleFromPath } from "../x/authors.ts";
@@ -193,9 +201,12 @@ function scheduleScan(): void {
 
 /** Liste suivie changée : tout est relu. */
 async function loadList(): Promise<void> {
-  const state = await getState(pageAccount());
-  // Un compte désactivé n'est plus masqué.
-  listed = new Set(active(state));
+  const account = pageAccount();
+  const state = await getState(account);
+  // Un compte désactivé n'est plus masqué. Barrage désactivé pour le compte X de
+  // la page : comme sans liste, rien n'est masqué, mis en file ni repéré. Sans
+  // compte connecté, l'état lu est celui du dernier : sa désactivation ne vaut pas.
+  listed = new Set(account !== null && state.off ? [] : active(state));
   results = state.results;
   prefix = state.prefix;
   // Plus aucun compte suivi : ce qui avait été masqué réapparaît.
@@ -222,6 +233,10 @@ export function watchTimeline(): void {
   void loadList();
   // Premier compte X vu : ses clés de stockage peuvent changer de préfixe.
   onStateChange(() => void loadList(), ["lists", "remote", "bundled", "disabled", "account"]);
+  // Chaque page x.com chargée date un compte : seule la désactivation de celui-ci fait relire.
+  onStateChange((changes) => {
+    if (accountOffChanged(changes, pageAccount())) void loadList();
+  }, ["accounts"]);
   onStateChange(onQueueChange, ["results", "seen"]);
   // Le fil est virtualisé : les tweets entrent et sortent du DOM au défilement.
   const observer = new MutationObserver((records) => {

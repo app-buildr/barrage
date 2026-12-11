@@ -37,6 +37,7 @@ import {
 } from "./lists/store.ts";
 import { setNotifications } from "./notifications/store.ts";
 import { addSeen } from "./timeline/store.ts";
+import { setAccountEnabled } from "./x-accounts/store.ts";
 
 type Check = (value: unknown) => boolean;
 
@@ -125,6 +126,7 @@ export const WRITES = {
   // Relue champ par champ à l'arrivée, voir checkBackup.
   restoreBackup: optionsWrite(restoreBackup, isAnything),
   resumeBlocking: optionsWrite(resumeBlocking, isAccount),
+  setAccountEnabled: optionsWrite(setAccountEnabled, isAccountId, isBoolean),
   setEnabled: contentWrite(setEnabled, isHandle, isBoolean),
   setHealth: contentWrite(setHealth, isHealth),
   setListActive: optionsWrite(setListActive, isString, isBoolean),

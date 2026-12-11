@@ -5,7 +5,7 @@
 // de plus, et les listes en ligne repassent par leurs gardes.
 import { LIST_MAX_SIZE } from "../../core/config.ts";
 import { plural } from "../../core/format.ts";
-import { isRecord } from "../../core/state.ts";
+import { isRecord, type Account } from "../../core/state.ts";
 import { isResult } from "../blocking/queue.ts";
 import { parseHandle } from "../lists/handles.ts";
 import { validateListUrl } from "../lists/import.ts";
@@ -55,17 +55,35 @@ function cleanLists(value: unknown): ListDef[] {
     .filter((list) => list.source !== "github" || validateListUrl(list.url).ok);
 }
 
-function cleanAccounts(value: unknown): Record<string, { handle?: string }> {
+function cleanAccounts(value: unknown): Record<string, Account> {
   if (!isRecord(value)) return {};
   const accounts = Object.entries(value).filter(([id, account]) => ACCOUNT_ID_RE.test(id) && isRecord(account));
   return Object.fromEntries(
     accounts.map(([id, account]) => {
-      const handle = typeof (account as { handle?: unknown }).handle === "string"
-        ? parseHandle((account as { handle: string }).handle)
-        : null;
-      return [id, handle ? { handle } : {}];
+      const { handle, disabled, lastSeen } = account as Record<string, unknown>;
+      const parsed = typeof handle === "string" ? parseHandle(handle) : null;
+      const clean: Account = {
+        ...(parsed ? { handle: parsed } : {}),
+        ...(disabled === true ? { disabled } : {}),
+        ...(isCount(lastSeen) ? { lastSeen } : {}),
+      };
+      return [id, clean];
     }),
   );
+}
+
+/**
+ * Comptes X de la sauvegarde ajoutés à ceux connus ici, qui l'emportent champ
+ * par champ. Un compte actif n'ayant pas de `disabled`, une désactivation d'un
+ * côté ou de l'autre reste : restaurer ne relance jamais Barrage là où il a été
+ * coupé.
+ */
+function mergeAccounts(saved: Record<string, Account>, current: unknown): Record<string, Account> {
+  const merged = { ...saved };
+  for (const [id, here] of Object.entries(isRecord(current) ? (current as Record<string, Account>) : {})) {
+    merged[id] = { ...saved[id], ...here };
+  }
+  return merged;
 }
 
 /** Valeur relue d'une clé, ou undefined si elle n'est pas exploitable. */
@@ -148,7 +166,9 @@ export function mergeBackup(stored: Record<string, unknown>, data: Record<string
       values.lists = [...(value as ListDef[]), ...readLists(current).filter((list) => !ids.has(list.id))];
     } else if (key === "disabled") {
       values.disabled = [...new Set([...(Array.isArray(current) ? current : []), ...(value as string[])])];
-    } else if (key === "accounts" || ACCOUNT_KEY_RE.exec(key)?.[1] === "badges") {
+    } else if (key === "accounts") {
+      values.accounts = mergeAccounts(value as Record<string, Account>, current);
+    } else if (ACCOUNT_KEY_RE.exec(key)?.[1] === "badges") {
       values[key] = { ...(value as object), ...(isRecord(current) ? current : {}) };
     } else if (ACCOUNT_KEY_RE.test(key)) {
       values[key] = Math.max(value as number, isCount(current) ? current : 0);

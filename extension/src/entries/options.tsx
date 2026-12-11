@@ -19,6 +19,7 @@ import { NotificationSettings } from "@/features/notifications/NotificationSetti
 import { useMainRoute } from "@/ui/layout/use-main-route.ts";
 import { Welcome } from "@/features/onboarding/Welcome.tsx";
 import { UpdateBanner } from "@/features/updates/UpdateBanner.tsx";
+import { XAccountsSettings } from "@/features/x-accounts/XAccountsSettings.tsx";
 import { Tabs, TabsContent } from "@/ui/components/tabs.tsx";
 import { Footer } from "@/ui/layout/Footer.tsx";
 import { Header } from "@/ui/layout/Header.tsx";
@@ -51,6 +52,7 @@ function Options({ state, tab, fromWelcome }: { state: State; tab: MainTab; from
     reglages: (
       <>
         <ListsSettings state={state} />
+        <XAccountsSettings state={state} connection={connection} />
         <NotificationSettings notify={state.notify} notifyBadges={state.notifyBadges} />
         <BackupSettings />
       </>
